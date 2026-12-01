@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   refresh:
@@ -34,3 +35,12 @@ jobs:
           git add data/gsscode_types.json
           git commit -m "Refresh gsscode_types.json from the current ONS release"
           git push
+
+      # GitHub disables scheduled workflows after 60 days without repo
+      # activity, and the data often does not change month to month. Re-enabling
+      # the workflow here resets that timer on every run.
+      - name: Keep this scheduled workflow enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable refresh-gsscode-types.yml --repo "$GITHUB_REPOSITORY"
